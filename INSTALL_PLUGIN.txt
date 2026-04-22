@@ -1,0 +1,137 @@
+INSTALL_PLUGIN
+==============
+
+This file explains how to install `plugin.orientation` into another Solar2D project.
+
+What this plugin does
+---------------------
+
+`plugin.orientation` lets Lua code force the Android activity orientation at runtime.
+
+Example:
+
+```lua
+local orientation = require("plugin.orientation")
+
+orientation.set("portrait")
+orientation.set("landscape")
+orientation.set("sensor")
+orientation.set("user")
+```
+
+Files you need
+--------------
+
+Use one of these approaches:
+
+1. Ready package:
+   `native_plugin_orientation/android/build/android.tgz`
+
+2. Rebuild from source:
+   - `native_plugin_orientation/android/build-plugin.ps1`
+   - `native_plugin_orientation/android/metadata.lua`
+   - `native_plugin_orientation/android/plugin/src/main/java/plugin/orientation/LuaLoader.java`
+
+Recommended install method
+--------------------------
+
+Install the plugin into the local Solar2D plugin repository.
+
+On Windows, the final package should end up here:
+
+`%APPDATA%\Solar2DPlugins\com.testrotationauto\plugin.orientation\android\data.tgz`
+
+Steps
+-----
+
+1. Copy `android.tgz` into:
+
+   `%APPDATA%\Solar2DPlugins\com.testrotationauto\plugin.orientation\android\data.tgz`
+
+2. In the target project's `build.settings`, add:
+
+```lua
+settings =
+{
+    plugins =
+    {
+        ["plugin.orientation"] = { publisherId = "com.testrotationauto" },
+    },
+}
+```
+
+3. Make sure the project's orientation policy allows the modes you want to request.
+
+Example:
+
+```lua
+settings =
+{
+    orientation =
+    {
+        default = "portrait",
+        supported = { "portrait", "portraitUpsideDown", "landscapeLeft", "landscapeRight" },
+    },
+}
+```
+
+4. In Lua, require the plugin and call `set()` when needed:
+
+```lua
+local orientation = require("plugin.orientation")
+
+orientation.set("landscape")
+```
+
+Supported mode strings
+----------------------
+
+Common values:
+
+- `portrait`
+- `portraitUpsideDown`
+- `portraitSensor`
+- `landscape`
+- `landscapeLeft`
+- `landscapeRight`
+- `landscapeSensor`
+- `sensor`
+- `fullSensor`
+- `user`
+- `unspecified`
+- `behind`
+- `nosensor`
+
+How to rebuild the plugin
+-------------------------
+
+If you need to rebuild the binary:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\native_plugin_orientation\android\build-plugin.ps1 `
+  -Solar2DAndroidDir "E:\coding\solar2D\Native\Project Template\App\android" `
+  -CreateTgz
+```
+
+This produces:
+
+- `native_plugin_orientation/android/build/plugin.orientation.jar`
+- `native_plugin_orientation/android/build/android.tgz`
+
+Simulator note
+--------------
+
+The real plugin is Android-only.
+
+For Solar2D Simulator, this repo also includes Lua stub files so `require("plugin.orientation")`
+does not fail, but the Simulator cannot perform real Android orientation changes.
+
+Testing
+-------
+
+Test real behavior on:
+
+- an Android device, or
+- an Android emulator
+
+The Simulator is useful only for checking that Lua code runs without crashing.

@@ -1,12 +1,14 @@
-# Runtime orientation plugin — saved instructions
+# Runtime orientation plugin
 
-This folder holds the **Android native** source for `plugin.orientation`, which calls `Activity.setRequestedOrientation()` from Lua. **iOS is not implemented here** (needs a separate Xcode static library).
+This folder holds the **Android native** source for `plugin.orientation`, which calls `Activity.setRequestedOrientation()` from Lua. **iOS is not implemented here** because it requires a separate Xcode static library.
 
 **Files in this repo**
 
 | Path | Role |
 |------|------|
 | `native_plugin_orientation/android/.../LuaLoader.java` | Android plugin entry (`plugin.orientation.LuaLoader`) |
+| `native_plugin_orientation/android/build-plugin.ps1` | Local build helper for `plugin.orientation.jar` |
+| `native_plugin_orientation/android/metadata.lua` | Android plugin metadata for packaging |
 | `plugins/plugin.orientation.lua` | Simulator / no-JAR stub: `orientation.set()` is a no-op |
 | `build.settings` (comment) | Example `plugins` entry (commented until JAR is wired) |
 
@@ -14,21 +16,38 @@ This folder holds the **Android native** source for `plugin.orientation`, which 
 
 ## Quick checklist (what you must do)
 
-1. Install **Solar2D** and **Solar2D Native** (includes `Native/Project Template/App/android`).
-2. Copy **`LuaLoader.java`** into the Native template:  
-   `plugin/src/main/java/plugin/orientation/LuaLoader.java`  
-   (package must stay **`plugin.orientation`**.)
-3. Open the template **`android`** project in **Android Studio**, build the **plugin** module, and locate the output **`.jar`** (often under `plugin/build/outputs/`).
-4. Install that JAR using **one** workflow Solar2D supports: local `plugins/` layout, **`%APPDATA%\Solar2DPlugins\...`**, or a **self-hosted `.tgz`**. See [Self-Hosted Plugins](https://docs.coronalabs.com/native/hostedPlugin.html).
+1. Install **Solar2D** and **Solar2D Native** so you have the Android project template at `Native/Project Template/App/android`.
+2. Build the plugin JAR from this repo:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\native_plugin_orientation\android\build-plugin.ps1 `
+     -Solar2DAndroidDir "C:\Path\To\Solar2D\Native\Project Template\App\android" `
+     -CreateTgz
+   ```
+
+   This produces:
+
+   - `native_plugin_orientation/android/build/plugin.orientation.jar`
+   - `native_plugin_orientation/android/build/android.tgz` (optional self-hosted package)
+
+3. Install the plugin into the local Solar2D plugin repository:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\native_plugin_orientation\install-local-plugin.ps1
+   ```
+
+   By default this installs to:
+
+   `"%APPDATA%\Solar2DPlugins\com.testrotationauto\plugin.orientation\android\data.tgz"`
+
+4. Install the plugin using **one** workflow Solar2D supports: project-local plugin layout, **`%APPDATA%\Solar2DPlugins\...`**, or a **self-hosted `.tgz`**. See [Self-Hosted Plugins](https://docs.coronalabs.com/native/hostedPlugin.html).
 5. In your game’s **`build.settings`**, add:
 
    ```lua
    plugins = {
-     ["plugin.orientation"] = { publisherId = "com.yourcompany" },
+     ["plugin.orientation"] = { publisherId = "com.testrotationauto" },
    },
    ```
-
-   Replace `com.yourcompany` with your real reverse-DNS id (must match plugin packaging rules you use).
 
 6. In Lua:
 
@@ -57,21 +76,41 @@ This folder holds the **Android native** source for `plugin.orientation`, which 
 - **Solar2D Native** (Native folder with **App** project template)
 - **Android Studio** (Gradle) to compile the plugin JAR
 
-### 2. Copy Java into the Native plugin module
+### 2. Build the Android plugin JAR
 
-1. Open: **`<Solar2D>/Native/Project Template/App/android`**
-2. In the **`plugin`** module: `plugin/src/main/java/`
-3. Create **`plugin/orientation/`** and copy **`LuaLoader.java`** from this repo:
+Use the helper script in this repo:
 
-   `native_plugin_orientation/android/plugin/src/main/java/plugin/orientation/LuaLoader.java`
+```powershell
+powershell -ExecutionPolicy Bypass -File .\native_plugin_orientation\android\build-plugin.ps1 `
+  -Solar2DAndroidDir "C:\Path\To\Solar2D\Native\Project Template\App\android" `
+  -CreateTgz
+```
+
+What the script does:
+
+- finds all `.jar` files inside the Solar2D Native Android template;
+- compiles `LuaLoader.java` against those libraries;
+- builds `plugin.orientation.jar`;
+- copies `metadata.lua`;
+- optionally creates `android.tgz` for self-hosted plugin testing.
 
 The class **`plugin.orientation.LuaLoader`** must match `require("plugin.orientation")`.
 
-### 3. Build the plugin JAR
+If you prefer Android Studio, you can also open the Native template project and build the `plugin` module there. Solar2D’s Android docs show the `plugin` module and an example `exportPluginJar` task.
 
-- Open **`android`** in Android Studio.
-- Build the **plugin** module; find the Gradle task that exports the JAR (e.g. `exportPluginJar` or **Make Module** `plugin`).
-- If the build fails, ensure `plugin/build.gradle` references Corona/Solar2D JARs from the Native install ([Solar2D Native Android](https://docs.coronalabs.com/native/android/index.html)).
+### 3. Install into Solar2DPlugins for local testing
+
+Run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\native_plugin_orientation\install-local-plugin.ps1
+```
+
+This copies `android.tgz` into:
+
+`%APPDATA%\Solar2DPlugins\com.testrotationauto\plugin.orientation\android\data.tgz`
+
+That location is checked before remote plugin sources, which makes it the simplest way to test the plugin locally.
 
 ### 4. Add the JAR to the game project
 
@@ -100,8 +139,8 @@ Mode strings are mapped in **`LuaLoader.mapMode()`** (Android `ActivityInfo` con
 
 | Task | Who |
 |------|-----|
-| Java `LuaLoader`, Lua stub, this doc | In repo |
-| Install Native, Gradle build, place JAR/tgz | You |
+| Java `LuaLoader`, build script, Lua stub, this doc | In repo |
+| Install Native, provide template path, device test | You |
 | `publisherId`, `build.settings`, device testing | You |
 | iOS `.a` plugin | Separate Xcode work |
 

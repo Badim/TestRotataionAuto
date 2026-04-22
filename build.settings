@@ -44,11 +44,10 @@ settings =
 	--
 	-- Plugins section
 	--
-	-- Runtime orientation (Android): see native_plugin_orientation/README.md
-	-- plugins = { ["plugin.orientation"] = { publisherId = "com.yourcompany" }, },
 	plugins =
 	{
-
+		-- The Android binary is installed into the local Solar2DPlugins repo.
+		["plugin.orientation"] = { publisherId = "com.testrotationauto" },
 	},
 
 	--
