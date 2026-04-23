@@ -38,6 +38,45 @@ function scene:create( event )
 		composer.gotoScene("pageH");
 	end);
 	table.insert(UIs, btn2);
+	
+	local dtxt = display.newText(gameGroup, "Nunito-Black.ttf\rNunito-Black.ttf", 0, 0, 'Nunito-Black', 30);
+	function dtxt:updateXY()
+		dtxt.x, dtxt.y = 200, 190;
+	end
+	dtxt:updateXY();
+	table.insert(UIs, dtxt);
+	
+	local dtxt = display.newText(gameGroup, "Nunito-Black.ttf\r\nNunito-Black.ttf", 0, 0, 'Nunito-Black', 30);
+	function dtxt:updateXY()
+		dtxt.x, dtxt.y = W-200, 190;
+	end
+	dtxt:updateXY();
+	table.insert(UIs, dtxt);
+	
+	local metrics = graphics.getFontMetrics('Nunito-Black', 20);
+	local text = "Nunito Black ttf";
+
+	text = text.. ", ASCENT:" ..math.round(metrics.ascent);
+	text = text.. ", DESCENT:".. math.round(metrics.descent);
+	text = text..  ", LEADING:".. math.round(metrics.leading);
+	text = text..  ", HEIGHT:".. math.round(metrics.height);
+	
+	local dtxt = display.newText({
+		parent = gameGroup, 
+		width = 200,
+		text = text,
+		font = 'Nunito-Black',
+		fontSize = 20,
+		align  = 'center',
+		x = W/2,
+		y = 190
+	});
+	
+	function dtxt:updateXY()
+		dtxt.x, dtxt.y = W/2, 600;
+	end
+	dtxt:updateXY();
+	table.insert(UIs, dtxt);
 end
 
 function scene:resize( event )
@@ -71,9 +110,9 @@ function scene:show( event )
         -- Code here runs when the scene is entirely on screen
 		checkResize();
 		
-		itxt = native.newTextField(W/2, H*0.28, 200, 30);
+		itxt = native.newTextField(W/2, 260, 200, 30);
 		function itxt:updateXY()
-			self.x, self.y = W/2, H*0.28;
+			self.x, self.y = W/2, 260;
 		end
 		table.insert(UIs, itxt);
     end

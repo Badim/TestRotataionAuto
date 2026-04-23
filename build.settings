@@ -38,6 +38,10 @@ settings =
 			UIStatusBarHidden = false,
 			UILaunchStoryboardName = "LaunchScreen",
 			CoronaWindowMovesWhenKeyboardAppears = true, -- capital letter for ios
+			UIAppFonts = 
+            {
+					"Nunito-Black.ttf",
+            },	   
 		},
 	},
 
