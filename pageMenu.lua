@@ -1,6 +1,8 @@
 module(..., package.seeall);
 local composer = require("composer");
 local scene = composer.newScene();
+
+local orientation = require("plugin.orientation");
  
 -- -----------------------------------------------------------------------------------
 -- Code outside of the scene event functions below will only be executed ONCE unless
@@ -39,44 +41,78 @@ function scene:create( event )
 	end);
 	table.insert(UIs, btn2);
 	
-	local dtxt = display.newText(gameGroup, "Nunito-Black.ttf\rNunito-Black.ttf", 0, 0, 'Nunito-Black', 30);
-	function dtxt:updateXY()
-		dtxt.x, dtxt.y = 200, 190;
-	end
-	dtxt:updateXY();
-	table.insert(UIs, dtxt);
+	local btn2 = createBtn(gameGroup, "lock: portrait", function()
+		return W/2, H/2 + 120;
+	end, function(e)
+		-- composer.gotoScene("pageH");
+		orientation.lock("portrait")
+	end);
+	table.insert(UIs, btn2);
 	
-	local dtxt = display.newText(gameGroup, "Nunito-Black.ttf\r\nNunito-Black.ttf", 0, 0, 'Nunito-Black', 30);
-	function dtxt:updateXY()
-		dtxt.x, dtxt.y = W-200, 190;
-	end
-	dtxt:updateXY();
-	table.insert(UIs, dtxt);
+	local btn2 = createBtn(gameGroup, "lock: landscape", function()
+		return W/2, H/2 + 180;
+	end, function(e)
+		-- composer.gotoScene("pageH");
+		orientation.lock("landscape")
+	end);
+	table.insert(UIs, btn2);
 	
-	local metrics = graphics.getFontMetrics('Nunito-Black', 20);
-	local text = "Nunito Black ttf";
+	local btn2 = createBtn(gameGroup, "unlock screen", function()
+		return W/2, H/2 + 240;
+	end, function(e)
+		-- composer.gotoScene("pageH");
+		orientation.unlock()
+	end);
+	table.insert(UIs, btn2);
+	
+	-- orientation.lock("portrait")
+	-- orientation.lock("portraitUpsideDown")
+	-- orientation.lock("landscape")
+	-- orientation.lock("landscapeLeft")
+	-- orientation.lock("landscapeRight")
+	-- orientation.lock("all")
+	
+	-- orientation.lock("landscape")
+	-- orientation.unlock()
+	
+	-- local dtxt = display.newText(gameGroup, "Nunito-Black.ttf\rNunito-Black.ttf", 0, 0, 'Nunito-Black', 30);
+	-- function dtxt:updateXY()
+		-- dtxt.x, dtxt.y = 200, 190;
+	-- end
+	-- dtxt:updateXY();
+	-- table.insert(UIs, dtxt);
+	
+	-- local dtxt = display.newText(gameGroup, "Nunito-Black.ttf\r\nNunito-Black.ttf", 0, 0, 'Nunito-Black', 30);
+	-- function dtxt:updateXY()
+		-- dtxt.x, dtxt.y = W-200, 190;
+	-- end
+	-- dtxt:updateXY();
+	-- table.insert(UIs, dtxt);
+	
+	-- local metrics = graphics.getFontMetrics('Nunito-Black', 20);
+	-- local text = "Nunito Black ttf";
 
-	text = text.. ", ASCENT:" ..math.round(metrics.ascent);
-	text = text.. ", DESCENT:".. math.round(metrics.descent);
-	text = text..  ", LEADING:".. math.round(metrics.leading);
-	text = text..  ", HEIGHT:".. math.round(metrics.height);
+	-- text = text.. ", ASCENT:" ..math.round(metrics.ascent);
+	-- text = text.. ", DESCENT:".. math.round(metrics.descent);
+	-- text = text..  ", LEADING:".. math.round(metrics.leading);
+	-- text = text..  ", HEIGHT:".. math.round(metrics.height);
 	
-	local dtxt = display.newText({
-		parent = gameGroup, 
-		width = 200,
-		text = text,
-		font = 'Nunito-Black',
-		fontSize = 20,
-		align  = 'center',
-		x = W/2,
-		y = 190
-	});
+	-- local dtxt = display.newText({
+		-- parent = gameGroup, 
+		-- width = 200,
+		-- text = text,
+		-- font = 'Nunito-Black',
+		-- fontSize = 20,
+		-- align  = 'center',
+		-- x = W/2,
+		-- y = 190
+	-- });
 	
-	function dtxt:updateXY()
-		dtxt.x, dtxt.y = W/2, 600;
-	end
-	dtxt:updateXY();
-	table.insert(UIs, dtxt);
+	-- function dtxt:updateXY()
+		-- dtxt.x, dtxt.y = W/2, 600;
+	-- end
+	-- dtxt:updateXY();
+	-- table.insert(UIs, dtxt);
 end
 
 function scene:resize( event )

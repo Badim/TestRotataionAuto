@@ -52,7 +52,9 @@ settings =
 	-- plugins = { ["plugin.orientation"] = { publisherId = "com.yourcompany" }, },
 	plugins =
 	{
-
+		["plugin.orientation"] = {
+            publisherId = "tech.scotth",
+        },
 	},
 
 	--
